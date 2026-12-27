@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pishiriqlar daftari</title>
+<meta name="claude:search" content="Pishiriq retseptlari sayti. Pishiriq nomini yozib qidirasiz, porsiyani tanlaysiz, masalliqlar miqdori va tayyorlash tartibi chiqadi.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6f3;--card:#fff;--ink:#23332f;--acc:#a8325e;--line:#c5ddd5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17211f;--card:#202e2b;--ink:#e6f1ee;--acc:#f08db0;--line:#38504a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17211f;--card:#202e2b;--ink:#e6f1ee;--acc:#f08db0;--line:#38504a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1{font:400 2.6rem/1.15 Lobster,cursive;color:var(--acc);margin:0 0 16px}
+input{width:100%;padding:14px 16px;font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px}
+button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#cats button{border-radius:8px;font-weight:700}
+#list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
+article{background:var(--card);border-radius:16px;padding:20px}
+h2{margin:0;font-size:1.5rem}
+ul{list-style:none;padding:0}
+li{padding:7px 0;border-bottom:1px dashed var(--line)}
+ul li{display:flex;justify-content:space-between;gap:12px}
+.por{display:flex;align-items:center;gap:12px;margin-top:12px}
+#in{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px;transition:opacity .5s,transform .5s}
+#in.go{opacity:0;transform:translateY(-100%);visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s}
+#in .big{font-size:5rem;animation:float 2.5s ease-in-out infinite}
+#in button{font-size:1.2rem;padding:12px 34px}
+.lang{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.art{font-size:6rem;text-align:center;border-radius:14px;padding:12px;margin-bottom:14px;background:radial-gradient(circle,var(--card) 25%,var(--line))}
+.art span{display:inline-block;animation:float 2.5s ease-in-out infinite}
+article.new{animation:up .45s ease-out}
+button{transition:transform .2s}button:hover{transform:translateY(-2px)}
+@keyframes float{50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="in"><div class="lang"></div><div class="big">🧁</div><h1 data-t="title"></h1><p data-t="hello"></p><button class="on" id="go" data-t="enter"></button></div>
+<main><div class="lang"></div>
+<h1 data-t="title"></h1>
+<input id="q" type="search" placeholder="Pishiriq nomini yozing, masalan: keks" aria-label="Pishiriq nomi">
+<div id="cats"></div><div id="list"></div>
+<article id="out" aria-live="polite"></article>
+</main>
+<script>
+const L=["uz","ru","en"];
+const T={title:["Pishiriqlar daftari","Книга выпечки","Baking notebook"],hello:["Xush kelibsiz! Bugun nima pishiramiz?","Добро пожаловать! Что испечём сегодня?","Welcome! What shall we bake today?"],enter:["Kirish","Войти","Enter"],ph:["Pishiriq nomini yozing","Введите название выпечки","Type a pastry name"],none:["Bunday pishiriq hali yo‘q.","Такого рецепта пока нет.","No such recipe yet."],time:["Vaqti","Время","Time"],min:["daqiqa","мин","min"],h:["soat","ч","h"],por:["porsiya","порц.","servings"],ing:["Masalliqlar","Ингредиенты","Ingredients"],steps:["Tayyorlash tartibi","Приготовление","Method"]};
+const I={flour:"Un|Мука|Flour",sugar:"Shakar|Сахар|Sugar",egg:"Tuxum|Яйца|Eggs",butter:"Sariyog‘|Сливочное масло|Butter",milk:"Sut|Молоко|Milk",cocoa:"Kakao|Какао|Cocoa",bp:"Qabartirgich|Разрыхлитель|Baking powder",water:"Suv|Вода|Water",honey:"Asal|Мёд|Honey",soda:"Soda|Сода|Baking soda",sour:"Smetana|Сметана|Sour cream",apple:"Olma|Яблоки|Apples",meat:"Go‘sht|Мясо|Meat",onion:"Piyoz|Лук|Onion",salt:"Tuz|Соль|Salt",cheese:"Tvorog (yumshoq pishloq)|Творог|Cottage cheese",yeast:"Quruq xamirturush|Сухие дрожжи|Dry yeast",oil:"O‘simlik yog‘i|Растительное масло|Vegetable oil",cinn:"Dolchin|Корица|Cinnamon",banana:"Banan|Бананы|Bananas",cream:"Qaymoq (33%)|Сливки 33%|Heavy cream",choc:"Shokolad|Шоколад|Chocolate",walnut:"Yong‘oq|Грецкие орехи|Walnuts",cheese2:"Pishloq|Сыр|Cheese",tomato:"Pomidor sousi|Томатный соус|Tomato sauce"};
+// [rasm, nom, porsiya, daqiqa, "kalit miqdor", qadamlar]
+const R=[
+["🍫","Shokoladli keks|Шоколадный кекс|Chocolate cake",8,50,"flour 200,sugar 180,cocoa 40,egg 3,milk 120,butter 120,bp 10",["Pechni 180°C ga qizdiring. Sariyog‘ni eritib, shakar, tuxum va sutni aralashtiring.|Разогрейте духовку до 180°C. Смешайте растопленное масло, сахар, яйца и молоко.|Heat the oven to 180°C. Mix melted butter, sugar, eggs and milk.","Un, kakao va qabartirgichni elab qo‘shing.|Просейте муку, какао и разрыхлитель.|Sift in flour, cocoa and baking powder.","Qolipda 35–40 daqiqa pishiring.|Выпекайте в форме 35–40 минут.|Bake in a tin for 35–40 minutes."]],
+["🍰","Napoleon torti|Торт «Наполеон»|Napoleon cake",10,480,"flour 560,butter 400,water 150,egg 3,milk 800,sugar 250",["500 g un, 250 g sariyog‘, 1 tuxum va suvdan xamir qorib, 8 bo‘lakka bo‘ling va sovuting.|Из 500 г муки, 250 г масла, 1 яйца и воды замесите тесто, разделите на 8 частей и охладите.|Make dough from 500 g flour, 250 g butter, 1 egg and water; split into 8 and chill.","Yupqa yoyib, teshib, 200°C da 6–8 daqiqadan pishiring.|Тонко раскатайте, наколите, выпекайте по 6–8 минут при 200°C.|Roll thin, prick, bake each 6–8 minutes at 200°C.","Sut, shakar, 2 tuxum va 60 g unni quyulguncha qaynatib, 150 g sariyog‘ qo‘shing.|Сварите крем из молока, сахара, 2 яиц и 60 г муки, добавьте 150 г масла.|Cook milk, sugar, 2 eggs and 60 g flour until thick; add 150 g butter.","Qavatlarga surtib, 6 soat tindiring.|Промажьте коржи и оставьте на 6 часов.|Layer and rest 6 hours."]],
+["🍯","Medovik|Медовик|Honey cake",10,450,"flour 450,honey 100,sugar 270,butter 100,egg 2,soda 7,sour 600",["Asal, 150 g shakar va sariyog‘ni bug‘da eritib, soda, tuxum va unni qo‘shing.|Растопите на пару мёд, 150 г сахара и масло, добавьте соду, яйца и муку.|Melt honey, 150 g sugar and butter over steam; add soda, eggs and flour.","8 bo‘lakni yoyib, 180°C da 4–5 daqiqadan pishiring.|Раскатайте 8 коржей, выпекайте по 4–5 минут при 180°C.|Roll 8 layers, bake each 4–5 minutes at 180°C.","Smetana va 120 g shakar kremini surtib, 6 soat tindiring.|Промажьте кремом из сметаны и 120 г сахара, оставьте на 6 часов.|Fill with sour cream and 120 g sugar; rest 6 hours."]],
+["🍎","Sharlotka|Шарлотка|Apple sponge",8,55,"apple 4,egg 4,sugar 180,flour 180",["Olmani to‘g‘rab, yog‘langan qolipga soling.|Нарежьте яблоки и выложите в смазанную форму.|Slice apples into a greased tin.","Tuxum va shakarni ko‘pirtirib, unni qo‘shing.|Взбейте яйца с сахаром, вмешайте муку.|Whisk eggs with sugar, fold in flour.","Olma ustiga quyib, 180°C da 35–40 daqiqa pishiring.|Залейте яблоки, выпекайте 35–40 минут при 180°C.|Pour over apples; bake 35–40 minutes at 180°C."]],
+["🍪","Pechenye|Печенье|Cookies",20,40,"flour 300,butter 150,sugar 100,egg 1,bp 5",["Sariyog‘, shakar va tuxumni aralashtiring.|Смешайте масло, сахар и яйцо.|Mix butter, sugar and egg.","Un va qabartirgichni qo‘shib, xamir qoring.|Добавьте муку и разрыхлитель, замесите тесто.|Add flour and baking powder; form a dough.","Shakl kesib, 180°C da 12–15 daqiqa pishiring.|Вырежьте фигурки, выпекайте 12–15 минут при 180°C.|Cut shapes; bake 12–15 minutes at 180°C."]],
+["🥟","Go‘shtli somsa|Самса с мясом|Meat samsa",12,90,"flour 600,water 300,salt 12,butter 100,meat 500,onion 500",["Un, suv va tuzdan xamir qorib, 30 daqiqa dam bering.|Замесите тесто из муки, воды и соли, дайте отдохнуть 30 минут.|Make dough from flour, water and salt; rest 30 minutes.","Yoyib, sariyog‘ surtib o‘rang va 12 bo‘lakka kesing.|Раскатайте, смажьте маслом, сверните и разрежьте на 12 частей.|Roll out, butter, roll up and cut into 12.","Go‘sht va piyoz qiymasini solib, 200°C da 35–40 daqiqa pishiring.|Наполните мясом с луком, выпекайте 35–40 минут при 200°C.|Fill with meat and onion; bake 35–40 minutes at 200°C."]],
+["🍮","Chizkeyk|Чизкейк|Cheesecake",8,90,"cheese 600,sugar 150,egg 3,cream 150,butter 80,flour 130",["Un, sariyog‘ va 30 g shakardan asos qilib, 180°C da 10 daqiqa pishiring.|Сделайте основу из муки, масла и 30 г сахара, выпекайте 10 минут при 180°C.|Make a base of flour, butter and 30 g sugar; bake 10 minutes at 180°C.","Tvorog, qolgan shakar, tuxum va qaymoqni silliq aralashtiring.|Взбейте до гладкости творог, остальной сахар, яйца и сливки.|Blend cheese, remaining sugar, eggs and cream until smooth.","150°C da 55–60 daqiqa pishirib, sovuting.|Выпекайте 55–60 минут при 150°C и охладите.|Bake 55–60 minutes at 150°C, then chill."]],
+["🌀","Dolchinli bulochka|Булочки с корицей|Cinnamon rolls",12,150,"flour 500,milk 250,yeast 7,sugar 150,egg 1,butter 130,cinn 10",["Iliq sut, xamirturush, 50 g shakar, tuxum, 60 g sariyog‘ va undan xamir qorib, 1 soat ko‘taring.|Замесите тесто из тёплого молока, дрожжей, 50 г сахара, яйца, 60 г масла и муки; дайте подняться 1 час.|Make dough with warm milk, yeast, 50 g sugar, egg, 60 g butter and flour; let rise 1 hour.","Yoyib, qolgan sariyog‘, shakar va dolchinni surting.|Раскатайте, намажьте остальным маслом, сахаром и корицей.|Roll out; spread the rest of the butter, sugar and cinnamon.","O‘rab kesing, 30 daqiqa tindirib, 180°C da 20–25 daqiqa pishiring.|Сверните, нарежьте, через 30 минут выпекайте 20–25 минут при 180°C.|Roll, slice, rest 30 minutes; bake 20–25 minutes at 180°C."]],
+["🍌","Bananli keks|Банановый кекс|Banana bread",8,70,"banana 3,flour 250,sugar 120,egg 2,oil 80,soda 5",["Bananni ezib, shakar, tuxum va yog‘ bilan aralashtiring.|Разомните бананы, смешайте с сахаром, яйцами и маслом.|Mash bananas; mix with sugar, eggs and oil.","Un va sodani qo‘shing.|Добавьте муку и соду.|Add flour and soda.","175°C da 50–60 daqiqa pishiring.|Выпекайте 50–60 минут при 175°C.|Bake 50–60 minutes at 175°C."]],
+["🧁","Shokoladli maffin|Шоколадные маффины|Chocolate muffins",12,35,"flour 250,sugar 150,cocoa 30,egg 2,milk 200,oil 100,bp 10,choc 100",["Quruq masalliqlarni bir idishda aralashtiring.|Смешайте сухие ингредиенты.|Mix the dry ingredients.","Tuxum, sut, yog‘ va maydalangan shokoladni qo‘shing.|Добавьте яйца, молоко, масло и рубленый шоколад.|Add eggs, milk, oil and chopped chocolate.","Qoliplarda 190°C da 20 daqiqa pishiring.|Выпекайте в формочках 20 минут при 190°C.|Bake in cases 20 minutes at 190°C."]],
+["🥮","Paxlava|Пахлава|Baklava",16,100,"flour 400,butter 200,egg 1,milk 100,walnut 300,sugar 150,honey 150",["Un, 100 g sariyog‘, tuxum va sutdan xamir qoring.|Замесите тесто из муки, 100 г масла, яйца и молока.|Make dough from flour, 100 g butter, egg and milk.","Yupqa qavatlar orasiga yong‘oq va shakar sepib, kesing.|Переслоите тонкие пласты орехами с сахаром и нарежьте.|Layer thin sheets with walnuts and sugar, then cut.","Qolgan yog‘ni quyib, 180°C da 40 daqiqa pishiring va asal quying.|Полейте остатком масла, выпекайте 40 минут при 180°C, залейте мёдом.|Pour over the remaining butter, bake 40 minutes at 180°C, add honey."]],
+["🟫","Brauni|Брауни|Brownie",9,45,"choc 200,butter 150,sugar 180,egg 3,flour 90,cocoa 20",["Shokolad va sariyog‘ni eriting.|Растопите шоколад с маслом.|Melt the chocolate and butter.","Shakar, tuxum, un va kakaoni qo‘shing.|Добавьте сахар, яйца, муку и какао.|Add sugar, eggs, flour and cocoa.","180°C da 25 daqiqa pishiring.|Выпекайте 25 минут при 180°C.|Bake 25 minutes at 180°C."]],
+["🥞","Quymoq (blinchik)|Блины|Crêpes",12,40,"milk 500,egg 3,flour 200,sugar 30,oil 40,salt 3",["Tuxum, shakar, tuz va sutni aralashtiring.|Смешайте яйца, сахар, соль и молоко.|Mix eggs, sugar, salt and milk.","Un va yog‘ qo‘shib, 15 daqiqa tindiring.|Добавьте муку и масло, дайте постоять 15 минут.|Add flour and oil; rest 15 minutes.","Qizigan tovada ikki tomonini pishiring.|Жарьте с двух сторон на горячей сковороде.|Cook both sides in a hot pan."]],
+["🍕","Pitsa|Пицца|Pizza",8,110,"flour 400,water 250,yeast 7,salt 8,oil 30,cheese2 250,tomato 150",["Un, suv, xamirturush, tuz va yog‘dan xamir qorib, 1 soat ko‘taring.|Замесите тесто из муки, воды, дрожжей, соли и масла; дайте подняться 1 час.|Make dough from flour, water, yeast, salt and oil; let rise 1 hour.","Yoyib, pomidor sousi va pishloq qo‘ying.|Раскатайте, выложите томатный соус и сыр.|Roll out; top with tomato sauce and cheese.","230°C da 12–15 daqiqa pishiring.|Выпекайте 12–15 минут при 230°C.|Bake 12–15 minutes at 230°C."]],
+["🍯","Chak-chak|Чак-чак|Chak-chak",10,60,"flour 400,egg 4,salt 3,oil 500,honey 250,sugar 80",["Un, tuxum va tuzdan xamir qoring.|Замесите тесто из муки, яиц и соли.|Make dough from flour, eggs and salt.","Mayda tayoqchalar qilib kesib, yog‘da qovuring.|Нарежьте тонкими палочками и обжарьте в масле.|Cut into thin sticks and fry in oil.","Asal va shakarni qaynatib aralashtiring va shakl bering.|Залейте сваренным мёдом с сахаром и сформируйте горку.|Coat in boiled honey and sugar, then shape."]],
+["🫓","Patir non|Лепёшка патир|Patir flatbread",4,120,"flour 600,milk 300,butter 100,yeast 5,salt 10",["Masalliqlardan xamir qorib, 1 soat ko‘taring.|Замесите тесто из всех продуктов, дайте подняться 1 час.|Knead everything into dough; let rise 1 hour.","4 ta kulcha yoyib, o‘rtasiga naqsh bosing.|Сформируйте 4 лепёшки и наколите середину.|Shape 4 rounds and stamp the centres.","220°C da 18–20 daqiqa pishiring.|Выпекайте 18–20 минут при 220°C.|Bake 18–20 minutes at 220°C."]],
+["🎂","Biskvit|Бисквит|Sponge cake",8,45,"egg 4,sugar 120,flour 120",["Tuxum va shakarni oq ko‘pik bo‘lguncha uring.|Взбейте яйца с сахаром добела.|Whisk eggs and sugar until pale.","Unni elab, asta aralashtiring.|Аккуратно вмешайте просеянную муку.|Gently fold in sifted flour.","180°C da 30 daqiqa pishiring.|Выпекайте 30 минут при 180°C.|Bake 30 minutes at 180°C."]],
+["🥖","Ekler|Эклеры|Éclairs",12,90,"water 250,butter 100,flour 150,egg 4,cream 300,sugar 50,choc 100",["Suv va sariyog‘ni qaynatib unni qo‘shing, sovutib tuxumlarni aralashtiring.|Вскипятите воду с маслом, всыпьте муку, остудите и вбейте яйца.|Boil water and butter, add flour, cool, beat in eggs.","Tayoqcha shaklida siqib, 190°C da 30 daqiqa pishiring.|Отсадите полоски и выпекайте 30 минут при 190°C.|Pipe strips; bake 30 minutes at 190°C.","Ko‘pirtirilgan qaymoq va shakar bilan to‘ldirib, shokolad surting.|Наполните взбитыми сливками с сахаром, покройте шоколадом.|Fill with sweet whipped cream; glaze with chocolate."]],
+["🍩","Donat|Донаты|Doughnuts",12,150,"flour 500,milk 250,yeast 7,sugar 70,egg 2,butter 60,oil 500",["Qovurish yog‘idan tashqari hammasidan xamir qorib, 1 soat ko‘taring.|Замесите тесто из всего, кроме масла для жарки; дайте подняться 1 час.|Knead all but the frying oil; let rise 1 hour.","Halqa kesib, 30 daqiqa tindiring.|Вырежьте кольца и дайте постоять 30 минут.|Cut rings and rest 30 minutes.","170°C yog‘da ikki tomonini qovuring.|Жарьте с двух сторон в масле 170°C.|Fry both sides in oil at 170°C."]],
+["🍞","Fokachcha|Фокачча|Focaccia",8,150,"flour 500,water 380,yeast 5,salt 10,oil 60",["Yumshoq xamir qorib, 1,5 soat ko‘taring.|Замесите мягкое тесто, дайте подняться 1,5 часа.|Make a soft dough; let rise 1.5 hours.","Qolipga yoyib, barmoq bilan chuqurchalar qiling va yog‘ quying.|Растяните в форме, сделайте ямки пальцами и полейте маслом.|Spread in a tin, dimple and drizzle with oil.","220°C da 22–25 daqiqa pishiring.|Выпекайте 22–25 минут при 220°C.|Bake 22–25 minutes at 220°C."]],
+["🍋","Limonli keks|Лимонный кекс|Lemon cake",8,60,"flour 220,sugar 180,egg 3,butter 150,bp 7",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Yog‘langan qolipga quying.|Вылейте в смазанную форму.|Pour into a greased tin.","175°C da 45 daqiqa pishiring.|Выпекайте 45 минут при 175°C.|Bake 45 minutes at 175°C."]],
+["🌰","Yong‘oqli keks|Ореховый кекс|Walnut cake",8,65,"flour 200,sugar 160,egg 3,butter 120,walnut 100,bp 8",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Yog‘langan qolipga quying.|Вылейте в смазанную форму.|Pour into a greased tin.","175°C da 50 daqiqa pishiring.|Выпекайте 50 минут при 175°C.|Bake 50 minutes at 175°C."]],
+["🧁","Vanilli kapkeyk|Ванильные капкейки|Vanilla cupcakes",12,35,"flour 180,sugar 150,egg 2,butter 110,milk 100,bp 7",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Qoliplarga 2/3 qismigacha quying.|Заполните формочки на 2/3.|Fill cases two-thirds full.","180°C da 20 daqiqa pishiring.|Выпекайте 20 минут при 180°C.|Bake 20 minutes at 180°C."]],
+["🍏","Olmali maffin|Яблочные маффины|Apple muffins",12,40,"flour 250,sugar 130,egg 2,oil 90,milk 150,apple 2,bp 10",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Qoliplarga 2/3 qismigacha quying.|Заполните формочки на 2/3.|Fill cases two-thirds full.","190°C da 22 daqiqa pishiring.|Выпекайте 22 минут при 190°C.|Bake 22 minutes at 190°C."]],
+["🥛","Tvorogli maffin|Творожные маффины|Cheese muffins",12,45,"cheese 300,flour 150,sugar 120,egg 3,butter 80,bp 7",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Qoliplarga 2/3 qismigacha quying.|Заполните формочки на 2/3.|Fill cases two-thirds full.","180°C da 28 daqiqa pishiring.|Выпекайте 28 минут при 180°C.|Bake 28 minutes at 180°C."]],
+["🌰","Yong‘oqli pechenye|Ореховое печенье|Walnut cookies",24,35,"flour 250,butter 150,sugar 100,walnut 100,egg 1",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Kichik sharchalar yasab, patnisga tering.|Скатайте шарики и выложите на противень.|Roll small balls onto a tray.","175°C da 15 daqiqa pishiring.|Выпекайте 15 минут при 175°C.|Bake 15 minutes at 175°C."]],
+["🍫","Shokoladli pechenye|Шоколадное печенье|Chocolate cookies",20,35,"flour 250,butter 130,sugar 140,egg 1,cocoa 30,choc 100",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Kichik sharchalar yasab, patnisga tering.|Скатайте шарики и выложите на противень.|Roll small balls onto a tray.","180°C da 12 daqiqa pishiring.|Выпекайте 12 минут при 180°C.|Bake 12 minutes at 180°C."]],
+["🍯","Asalli pryanik|Медовые пряники|Honey gingerbread",24,45,"flour 400,honey 150,sugar 80,butter 80,egg 1,soda 5,cinn 5",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Kichik sharchalar yasab, patnisga tering.|Скатайте шарики и выложите на противень.|Roll small balls onto a tray.","180°C da 15 daqiqa pishiring.|Выпекайте 15 минут при 180°C.|Bake 15 minutes at 180°C."]],
+["🍌","Bananli pechenye|Банановое печенье|Banana cookies",16,35,"banana 2,flour 180,sugar 60,butter 80,bp 5",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","Kichik sharchalar yasab, patnisga tering.|Скатайте шарики и выложите на противень.|Roll small balls onto a tray.","180°C da 18 daqiqa pishiring.|Выпекайте 18 минут при 180°C.|Bake 18 minutes at 180°C."]],
+["🍞","Oq non|Белый хлеб|White bread",10,120,"flour 500,water 320,yeast 7,salt 10,oil 20",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","1 soat ko‘tarib, shakl bering.|Дайте подняться 1 час и сформуйте.|Let rise 1 hour, then shape.","220°C da 30 daqiqa pishiring.|Выпекайте 30 минут при 220°C.|Bake 30 minutes at 220°C."]],
+["🥛","Sutli bulochka|Молочные булочки|Milk buns",12,120,"flour 500,milk 280,yeast 7,sugar 50,butter 60,egg 1,salt 8",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","1 soat ko‘tarib, shakl bering.|Дайте подняться 1 час и сформуйте.|Let rise 1 hour, then shape.","190°C da 20 daqiqa pishiring.|Выпекайте 20 минут при 190°C.|Bake 20 minutes at 190°C."]],
+["🧅","Piyozli non|Луковый хлеб|Onion bread",8,130,"flour 500,water 300,yeast 7,salt 10,onion 150,oil 40",["Masalliqlarni aralashtirib, xamir tayyorlang.|Смешайте ингредиенты и приготовьте тесто.|Mix the ingredients into a dough or batter.","1 soat ko‘tarib, shakl bering.|Дайте подняться 1 час и сформуйте.|Let rise 1 hour, then shape.","210°C da 30 daqiqa pishiring.|Выпекайте 30 минут при 210°C.|Bake 30 minutes at 210°C."]]
+];
+const G=new Set("flour sugar cocoa butter bp honey soda sour meat onion salt cheese yeast cinn choc walnut cheese2 tomato".split(" ")),ML=new Set("milk water oil cream".split(" "));
+const C=["Hammasi|Все|All","Tortlar va tartlar|Торты и тарты|Cakes and tarts","Keks va maffinlar|Кексы и маффины|Cupcakes and muffins","Pechenyelar|Печенье|Cookies","Non va bulochkalar|Хлеб и булочки|Breads and buns","Milliy pishiriqlar|Восточная выпечка|Eastern bakes","Pirog, quymoq va boshqalar|Пироги, блины и другое|Pies, pancakes and more"];
+const K="10002403114153440553"+"11111"+"2222"+"333";
+R.forEach((r,i)=>r[6]=+K[i]+1);
+const S={
+c:["Tuxum va shakarni ko‘pirtirib, qolgan quruq masalliqlar va yog‘ni qo‘shing (krem masalliqlaridan tashqari).|Взбейте яйца с сахаром, добавьте сухие продукты и масло (кроме продуктов для крема).|Whisk eggs and sugar; add dry ingredients and fat (keep cream items aside).","Pishgach sovutib, qavatlarga bo‘ling, krem yoki meva bilan bezab 3 soat tindiring.|Остудите, разрежьте на коржи, украсьте кремом или ягодами и оставьте на 3 часа.|Cool, split into layers, fill with cream or fruit and rest 3 hours."],
+k:["Yog‘, shakar va tuxumni aralashtiring.|Смешайте масло, сахар и яйца.|Mix fat, sugar and eggs.","Qolganini qo‘shib, qolipga 2/3 qismigacha quying.|Добавьте остальное и заполните форму на 2/3.|Add the rest and fill the tin two-thirds full."],
+p:["Yumshoq yog‘ va shakarni ko‘pirtirib, qolganini qo‘shib xamir qoring.|Разотрите масло с сахаром, добавьте остальное и замесите тесто.|Cream butter and sugar, add the rest and form a dough.","20 daqiqa sovutib, shakl bering.|Охладите 20 минут и сформуйте.|Chill 20 minutes and shape."],
+n:["Xamir qorib, 1 soat ko‘taring.|Замесите тесто и дайте подняться 1 час.|Knead a dough and let rise 1 hour.","Qo‘shimchani solib shakl bering va 30 daqiqa tindiring.|Добавьте начинку, сформуйте и дайте постоять 30 минут.|Add the filling, shape and rest 30 minutes."],
+s:["Un, suv yoki sut, tuz va yog‘dan xamir qorib, dam bering.|Замесите тесто из муки, воды или молока, соли и масла, дайте отдохнуть.|Make dough from flour, water or milk, salt and fat; rest it.","Ichiga solinadigan masalliqni to‘g‘rab, tuzlab, xamirga tuging.|Нарежьте начинку, посолите и заверните в тесто.|Chop and season the filling, then wrap it in dough."],
+t:["Un, sariyog‘ va ozroq shakardan xamir qilib, qolipga yoying.|Сделайте тесто из муки, масла и части сахара, выложите в форму.|Make a pastry of flour, butter and some sugar; line a tin.","Qolgan masalliqlardan ichini tayyorlab soling.|Приготовьте начинку из остального и выложите.|Make the filling from the rest and add it."],
+f:["Masalliqlardan yumshoq xamir tayyorlang (qovurish yog‘idan tashqari).|Приготовьте мягкое тесто (кроме масла для жарки).|Make a soft dough or batter (keep frying oil aside).","Qizigan yog‘da ikki tomonini tilla rang bo‘lguncha qovuring.|Жарьте в горячем масле с двух сторон до золотистого цвета.|Fry in hot oil until golden on both sides."]};
+Object.assign(I,{potato:"Kartoshka|Картофель|Potatoes",pumpkin:"Qovoq|Тыква|Pumpkin",greens:"Ko‘katlar|Зелень|Greens",carrot:"Sabzi|Морковь|Carrots",raisin:"Mayiz|Изюм|Raisins",cherry:"Olcha|Вишня|Cherries",berry:"Qulupnay|Клубника|Strawberries",poppy:"Ko‘knor urug‘i|Мак|Poppy seeds",coco:"Kokos qirindisi|Кокосовая стружка|Coconut",lemon:"Limon|Лимон|Lemon",kefir:"Kefir|Кефир|Kefir"});
+"potato pumpkin greens carrot raisin cherry berry poppy coco".split(" ").forEach(k=>G.add(k));ML.add("kefir");
+// nom;tur;shablon;porsiya;daqiqa;harorat;pishirish;masalliqlar
+`Praga torti|Торт «Прага»|Prague cake;1;c;10;300;180;40;flour 150,sugar 180,egg 5,cocoa 40,butter 250,choc 100
+Qizil baxmal|Красный бархат|Red velvet;1;c;10;270;175;30;flour 300,sugar 250,egg 2,cocoa 15,kefir 240,oil 200,cream 300,cheese 300
+Smetanali tort|Сметанник|Sour cream cake;1;c;10;270;180;35;flour 250,sugar 300,egg 3,soda 5,sour 600
+Sabzili tort|Морковный торт|Carrot cake;1;c;10;270;175;45;flour 220,sugar 180,egg 3,oil 150,carrot 300,cinn 5,bp 10,sour 300
+Trufel torti|Трюфельный торт|Truffle cake;1;c;10;300;175;35;flour 120,sugar 160,egg 4,cocoa 40,choc 250,cream 250
+Qulupnayli tort|Клубничный торт|Strawberry cake;1;c;8;270;180;30;flour 130,sugar 160,egg 4,cream 350,berry 400
+Olchali tort|Вишнёвый торт|Cherry cake;1;c;10;270;180;35;flour 150,sugar 200,egg 4,cocoa 30,cream 400,cherry 400
+Kokosli tort|Кокосовый торт|Coconut cake;1;c;10;270;180;30;flour 180,sugar 200,egg 4,butter 100,coco 100,cream 300
+Limonli tort|Лимонный торт|Lemon layer cake;1;c;10;270;180;30;flour 200,sugar 220,egg 4,lemon 2,butter 200
+Bananli tort|Банановый торт|Banana layer cake;1;c;8;270;180;30;flour 160,sugar 170,egg 4,banana 3,sour 400
+Marmar keks|Мраморный кекс|Marble cake;2;k;8;70;175;50;flour 250,sugar 180,egg 3,butter 150,cocoa 25,milk 80,bp 8
+Mayizli keks|Кекс с изюмом|Raisin cake;2;k;8;70;175;50;flour 250,sugar 160,egg 3,butter 150,raisin 100,bp 8
+Olchali maffin|Вишнёвые маффины|Cherry muffins;2;k;12;40;185;22;flour 260,sugar 140,egg 2,oil 90,milk 150,cherry 150,bp 10
+Ko‘knorli keks|Маковый кекс|Poppy seed cake;2;k;8;70;175;50;flour 230,sugar 170,egg 3,butter 130,milk 100,poppy 60,bp 8
+Qovoqli keks|Тыквенный кекс|Pumpkin cake;2;k;8;75;175;55;flour 250,sugar 160,egg 2,oil 100,pumpkin 300,cinn 4,bp 10
+Kefirli pirog|Пирог на кефире|Kefir cake;2;k;8;55;180;40;flour 280,sugar 180,egg 2,kefir 250,oil 80,soda 6
+Sabzili maffin|Морковные маффины|Carrot muffins;2;k;12;40;180;25;flour 200,sugar 130,egg 2,oil 100,carrot 200,bp 9
+Kokosli maffin|Кокосовые маффины|Coconut muffins;2;k;12;40;180;22;flour 200,sugar 140,egg 2,butter 100,milk 150,coco 60,bp 8
+Mayizli pechenye|Печенье с изюмом|Raisin cookies;3;p;20;50;180;15;flour 250,butter 130,sugar 100,egg 1,raisin 80
+Kokosli pechenye|Кокосовое печенье|Coconut cookies;3;p;20;50;170;18;flour 150,butter 100,sugar 120,egg 2,coco 150
+Dolchinli pechenye|Печенье с корицей|Cinnamon cookies;3;p;24;50;180;12;flour 280,butter 150,sugar 130,egg 1,cinn 8
+Limonli pechenye|Лимонное печенье|Lemon cookies;3;p;20;50;175;14;flour 280,butter 140,sugar 130,egg 1,lemon 1,bp 4
+Smetanali pechenye|Печенье на сметане|Sour cream cookies;3;p;24;55;180;18;flour 350,butter 120,sugar 120,sour 150,soda 4
+Ko‘knorli pechenye|Печенье с маком|Poppy seed cookies;3;p;24;50;180;14;flour 280,butter 150,sugar 100,egg 1,poppy 40
+G‘oz panjasi|Гусиные лапки|Curd cookies;3;p;20;60;180;25;flour 250,butter 150,cheese 250,sugar 100,bp 5
+Kakaoli halqa|Шоколадные колечки|Cocoa rings;3;p;24;55;180;14;flour 270,butter 150,sugar 110,egg 1,cocoa 30
+Kefirli non|Хлеб на кефире|Kefir bread;4;n;8;150;210;30;flour 500,kefir 320,yeast 6,salt 10,sugar 10
+Yong‘oqli non|Хлеб с орехами|Walnut bread;4;n;10;150;210;35;flour 500,water 320,yeast 7,salt 10,walnut 100
+Mayizli bulochka|Булочки с изюмом|Raisin buns;4;n;12;140;190;20;flour 500,milk 260,yeast 7,sugar 80,butter 70,egg 1,raisin 100
+Ko‘knorli bulochka|Булочки с маком|Poppy seed buns;4;n;12;150;190;22;flour 500,milk 260,yeast 7,sugar 120,butter 80,egg 1,poppy 100
+Pishloqli bulochka|Булочки с сыром|Cheese buns;4;n;12;140;200;20;flour 500,milk 280,yeast 7,salt 8,butter 60,cheese2 200
+Shokoladli bulochka|Булочки с шоколадом|Chocolate buns;4;n;12;140;190;20;flour 500,milk 260,yeast 7,sugar 70,butter 80,egg 1,choc 150
+Olmali bulochka|Булочки с яблоком|Apple buns;4;n;12;150;190;22;flour 500,milk 260,yeast 7,sugar 100,butter 70,apple 3,cinn 5
+Asalli non|Медовый хлеб|Honey bread;4;n;10;150;195;35;flour 500,water 300,yeast 7,salt 8,honey 60,oil 30
+Qovoqli somsa|Самса с тыквой|Pumpkin samsa;5;s;12;90;200;35;flour 600,water 300,salt 12,butter 100,pumpkin 700,onion 300
+Kartoshkali somsa|Самса с картошкой|Potato samsa;5;s;12;90;200;35;flour 600,water 300,salt 12,butter 100,potato 600,onion 300
+Ko‘k somsa|Самса с зеленью|Herb samsa;5;s;12;80;200;25;flour 500,water 260,salt 10,butter 80,greens 400,onion 100
+Piyozli somsa|Самса с луком|Onion samsa;5;s;12;90;200;35;flour 600,water 300,salt 12,butter 100,onion 800
+Pishloqli somsa|Самса с сыром|Cheese samsa;5;s;12;80;200;25;flour 500,water 260,salt 8,butter 80,cheese2 350,greens 50
+Qatlama|Катлама|Katlama;5;f;4;60;0;0;flour 400,water 220,salt 8,butter 80,oil 100
+Go‘shtli perashki|Пирожки с мясом|Meat pies;5;s;14;140;190;25;flour 500,milk 280,yeast 7,salt 10,butter 60,meat 400,onion 200
+Kartoshkali perashki|Пирожки с картошкой|Potato pies;5;s;14;140;190;25;flour 500,milk 280,yeast 7,salt 10,butter 60,potato 500,onion 200
+Olmali tart|Яблочный тарт|Apple tart;6;t;8;90;180;40;flour 220,butter 120,sugar 100,egg 1,apple 4
+Olchali pirog|Вишнёвый пирог|Cherry pie;6;t;8;90;190;40;flour 300,butter 160,sugar 150,egg 1,cherry 500
+Qulupnayli tart|Клубничный тарт|Strawberry tart;6;t;8;90;180;25;flour 200,butter 110,sugar 100,egg 1,cheese 250,cream 100,berry 300
+Limonli tart|Лимонный тарт|Lemon tart;6;t;8;100;170;25;flour 200,butter 180,sugar 200,egg 4,lemon 3
+Pishloqli pirog|Сырный пирог|Cheese pie;6;t;8;80;190;35;flour 250,butter 130,egg 3,cream 200,cheese2 200,salt 5
+Banan-shokoladli tart|Банановый тарт с шоколадом|Banana chocolate tart;6;t;8;80;180;20;flour 200,butter 110,sugar 60,banana 3,choc 200,cream 150
+Churros|Чуррос|Churros;6;f;6;40;0;0;water 250,butter 60,flour 150,egg 2,sugar 40,oil 500
+Oladi|Оладьи|Fluffy pancakes;6;f;4;30;0;0;flour 250,kefir 250,egg 1,sugar 30,soda 5,oil 60`.split("\n").forEach(x=>{const [name,cat,s,n,m,t,b,ing]=x.split(";");const st=[...S[s]];if(+t)st.splice(2,0,`${t}°C da ${b} daqiqa pishiring.|Выпекайте ${b} минут при ${t}°C.|Bake ${b} minutes at ${t}°C.`);if(s==="c")st.splice(1,2,st[2],st[1]);
+R.push([{c:"🎂",k:"🧁",p:"🍪",n:"🍞",s:"🥟",t:"🥧",f:"🥞"}[s],name,+n,+m,ing,st,+cat])});
+R.forEach(r=>{if(r[1].split("|")[0].endsWith(" tart"))r[6]=1});
+// yana 50 ta aniq nomlangan pishiriq
+const Y50=[
+"Tuxli tort|Яичный торт|Egg cake|1|flour 220,sugar 180,egg 5,butter 120,milk 100",
+"Mokka torti|Кофейный торт|Mocha cake|1|flour 180,sugar 180,egg 4,cocoa 30,cream 300,milk 100",
+"Vanilli tort|Ванильный торт|Vanilla cake|1|flour 220,sugar 200,egg 4,butter 150,milk 120",
+"Shokokrem torti|Шоколадный кремовый торт|Chocolate cream cake|1|flour 160,sugar 180,egg 4,cocoa 35,cream 400",
+"Pista torti|Фисташковый торт|Pistachio cake|1|flour 180,sugar 180,egg 4,butter 140,milk 120",
+"Ananasli tort|Ананасовый торт|Pineapple cake|1|flour 180,sugar 180,egg 4,cocoa 20,cream 300",
+"Qahvali tort|Кофейный бисквит|Coffee cake|1|flour 200,sugar 180,egg 4,oil 100,milk 120",
+"Jelili tort|Желейный торт|Jelly cake|1|flour 150,sugar 160,egg 3,cream 350,berry 250",
+"Likyorli tort|Ликёрный торт|Liqueur cake|1|flour 180,sugar 180,egg 4,butter 150,cream 300",
+"Muzqaymoqli tort|Мороженое торт|Ice cream cake|1|flour 150,sugar 150,egg 3,cream 500,milk 100",
+"Shokoladli keks|Шоколадный кекс|Chocolate loaf cake|2|flour 260,sugar 170,egg 3,butter 150,cocoa 35,milk 100",
+"Karamelli keks|Карамельный кекс|Caramel loaf cake|2|flour 250,sugar 200,egg 3,butter 140,milk 150",
+"Sutli keks|Молочный кекс|Milk loaf cake|2|flour 250,sugar 160,egg 3,milk 200,butter 120",
+"Shirin kartoshkali keks|Кекс из батата|Sweet potato loaf cake|2|flour 220,sugar 160,egg 3,potato 300,oil 100",
+"Marmeladli keks|Мармеладный кекс|Marmalade loaf cake|2|flour 240,sugar 170,egg 3,butter 130,milk 100",
+"Yong‘oqli keks|Ореховый кекс|Nut loaf cake|2|flour 230,sugar 160,egg 3,walnut 150,butter 120",
+"Qovoqli maffin|Тыквенные маффины|Pumpkin muffins|2|flour 220,sugar 140,egg 2,pumpkin 300,oil 100,bp 10",
+"Karamelli maffin|Карамельные маффины|Caramel muffins|2|flour 240,sugar 150,egg 2,milk 150,oil 90,bp 10",
+"Chokolatli maffin|Шоколадные маффины|Chocolate chip muffins|2|flour 250,sugar 140,egg 2,choc 120,milk 150,bp 10",
+"Qulupnayli maffin|Клубничные маффины|Strawberry muffins|2|flour 250,sugar 140,egg 2,berry 180,milk 150,bp 10",
+"Smetanali maffin|Сметанные маффины|Sour cream muffins|2|flour 230,sugar 130,egg 2,sour 180,oil 70,bp 10",
+"Shokoladli pezhenye|Шоколадное печенье|Chocolate biscuits|3|flour 250,butter 130,sugar 140,egg 1,choc 120",
+"Javdar pechenyesi|Ржаное печенье|Rye cookies|3|flour 220,butter 120,sugar 100,egg 1,honey 50",
+"Pista pechenyesi|Фисташковое печенье|Pistachio cookies|3|flour 240,butter 140,sugar 110,egg 1,walnut 100",
+"Ananas pechenyesi|Ананасовое печенье|Pineapple cookies|3|flour 260,butter 130,sugar 140,egg 1,coco 80",
+"Moka pechenye|Кофейное печенье|Coffee cookies|3|flour 250,butter 140,sugar 120,egg 1,cocoa 20",
+"Karamel pechenye|Карамельное печенье|Caramel cookies|3|flour 260,butter 150,sugar 150,egg 1,cream 30",
+"Jigarrang shakarli pechenye|Печенье с коричневым сахаром|Brown sugar cookies|3|flour 260,butter 140,sugar 150,egg 1,cinn 5",
+"Sariyog‘li kruassan|Сливочные круассаны|Butter croissants|4|flour 500,milk 220,yeast 8,sugar 60,butter 180,egg 1",
+"Shokoladli kruassan|Шоколадные круассаны|Chocolate croissants|4|flour 500,milk 220,yeast 8,sugar 60,butter 180,choc 150",
+"Bodomli bulochka|Миндальные булочки|Almond buns|4|flour 500,milk 260,yeast 7,sugar 100,butter 90,egg 1,walnut 100",
+"Sariyog‘li bulochka|Сдобные булочки|Sweet butter buns|4|flour 500,milk 260,yeast 7,sugar 90,butter 100,egg 1",
+"Shokoladli simit|Шоколадный симит|Chocolate bagel|4|flour 500,water 300,yeast 7,sugar 80,cocoa 30",
+"Olma-vanilli bulochka|Яблочно-ванильные булочки|Apple vanilla buns|4|flour 500,milk 260,yeast 7,sugar 100,butter 70,apple 3",
+"Zira bilan non|Хлеб с тмином|Caraway bread|4|flour 500,water 320,yeast 7,salt 10,oil 30",
+"Bug‘doyli non|Пшеничный хлеб|Wheat bread|4|flour 550,water 330,yeast 8,salt 12,oil 30",
+"Zaytunli non|Хлеб с оливками|Olive bread|4|flour 500,water 320,yeast 7,salt 10,oil 60",
+"Sutli go‘shtli somsa|Самса с мясом и молоком|Meat milk samsa|5|flour 600,milk 300,salt 12,butter 100,meat 500,onion 300",
+"Qayla somsa|Самса с соусом|Sauce samsa|5|flour 600,water 300,salt 12,butter 100,meat 500,onion 300",
+"Kunjutli somsa|Самса с кунжутом|Sesame samsa|5|flour 600,water 300,salt 12,butter 100,meat 500,onion 300",
+"Qalampirli somsa|Самса с перцем|Pepper samsa|5|flour 600,water 300,salt 12,butter 100,meat 500,onion 300",
+"Qovurilgan pirojki|Жареные пирожки|Fried pies|5|flour 500,milk 280,yeast 7,salt 10,oil 500,meat 400,onion 200",
+"Olma pirogi|Яблочный пирог|Apple pie|6|flour 300,butter 150,sugar 150,egg 2,apple 500,cinn 5",
+"Sutsiz shokoladli pirog|Шоколадный пирог|Chocolate pie|6|flour 280,butter 150,sugar 160,egg 3,cocoa 40,choc 150",
+"Gilosli pirog|Вишневый пирог|Cherry pie|6|flour 300,butter 160,sugar 150,egg 2,cherry 500",
+"Qovoqli pirog|Тыквенный пирог|Pumpkin pie|6|flour 280,butter 150,sugar 160,egg 3,pumpkin 500",
+"Kokosli pirog|Кокосовый пирог|Coconut pie|6|flour 280,butter 150,sugar 150,egg 2,coco 120",
+"Muzli oladi|Замороженные оладьи|Frozen pancakes|6|flour 250,kefir 250,egg 1,sugar 30,soda 5,oil 60",
+"Bananli oladi|Банановые оладьи|Banana pancakes|6|flour 250,kefir 250,egg 1,banana 2,sugar 30,soda 5,oil 60",
+"Yong‘oqli oladi|Ореховые оладьи|Walnut pancakes|6|flour 250,kefir 250,egg 1,walnut 100,sugar 30,soda 5,oil 60"];
+Y50.forEach((x,i)=>{
+ const [u,r,e,cat,ing]=x.split("|");
+ const st=[
+  "Masalliqlarni tayyorlab, xamir yoki kremni barqaror aralashtiring.|Подготовьте продукты и аккуратно смешайте тесто или крем.|Prepare the ingredients and mix the dough or filling evenly.",
+  "Shakl bering va qolipga yoki patnisga joylang.|Сформуйте изделие и выложите в форму или на противень.|Shape the bake and place it in a tin or on a tray.",
+  "180°C da 20–40 daqiqa pishirib, sovuting.|Выпекайте при 180°C 20–40 минут и остудите.|Bake at 180°C for 20–40 minutes, then cool."
+ ];
+ R.push(["🥐",`${u}|${r}|${e}`,[8,8,12,12,12,8,4][i%7],[55,60,35,50,150,80,30][i%7],ing,st,+cat]);
+});
+// qo'shimcha: [uz, ru, en, masalliq]
+const X={W:["Yong‘oqli","с орехами","Walnut","walnut 80"],R:["Mayizli","с изюмом","Raisin","raisin 100"],Z:["Shokoladli","с шоколадом","Chocolate","choc 100"],C:["Kakaoli","с какао","Cocoa","cocoa 30"],L:["Limonli","с лимоном","Lemon","lemon 1"],O:["Olmali","с яблоком","Apple","apple 3"],B:["Bananli","с бананом","Banana","banana 2"],H:["Olchali","с вишней","Cherry","cherry 200"],Q:["Qulupnayli","с клубникой","Strawberry","berry 200"],K:["Kokosli","с кокосом","Coconut","coco 60"],P:["Ko‘knorli","с маком","Poppy seed","poppy 50"],D:["Dolchinli","с корицей","Cinnamon","cinn 6"],A:["Asalli","с мёдом","Honey","honey 80"],V:["Tvorogli","с творогом","Curd","cheese 250"],S:["Pishloqli","с сыром","Cheese","cheese2 150"],G:["Ko‘katli","с зеленью","Herb","greens 100"],X:["Piyozli","с луком","Onion","onion 250"],M:["Go‘shtli","с мясом","Meat","meat 350"],T:["Kartoshkali","с картошкой","Potato","potato 400"],Y:["Qovoqli","с тыквой","Pumpkin","pumpkin 400"],J:["Sabzili","с морковью","Carrot","carrot 200"],E:["Pomidorli","с помидорами","Tomato","tomato 150"]};
+// [uz, ru, en, tur, shablon, rasm, porsiya, daqiqa, harorat, pishirish, asos, qo'shimchalar]
+const BASE=[
+["tort","Торт","layer cake",1,"c","🎂",10,270,180,35,"flour 180,sugar 180,egg 4,butter 100,sour 300","WRZCOPDA"],
+["keks","Кекс","loaf cake",2,"k","🧁",8,70,175,50,"flour 250,sugar 170,egg 3,butter 130,bp 8","COHKDA"],
+["maffin","Маффины","muffins",2,"k","🧁",12,40,185,22,"flour 250,sugar 130,egg 2,oil 90,milk 150,bp 10","WRCLBQKPDA"],
+["pechenye","Печенье","cookies",3,"p","🍪",20,50,180,15,"flour 280,butter 140,sugar 110,egg 1","WRZCOHQKPDA"],
+["bulochka","Булочки","buns",4,"n","🥐",12,150,190,22,"flour 500,milk 260,yeast 7,sugar 70,butter 70,egg 1","WRZCLOBHQKPDAV"],
+["non","Хлеб","bread",4,"n","🍞",8,150,210,30,"flour 500,water 320,yeast 7,salt 10,oil 30","SGXEPTY"],
+["somsa","Самса","samsa",5,"s","🥟",12,90,200,35,"flour 600,water 300,salt 12,butter 100","JE"],
+["perashki","Пирожки","hand pies",5,"s","🥟",14,140,190,25,"flour 500,milk 280,yeast 7,salt 10,butter 60","MTXGSYJOHQVP"],
+["pirog","Пирог","pie",6,"t","🥧",8,90,185,40,"flour 300,butter 150,sugar 40,egg 2","WRZOBHQPVDAMTGSXYJ"],
+["oladi","Оладьи","pancakes",6,"f","🥞",4,30,0,0,"flour 250,kefir 250,egg 1,soda 5,oil 60","WRZOBHQKPDAVYJG"],
+["blinchik","Блины","crêpes",6,"b","🥞",12,40,0,0,"milk 500,egg 3,flour 200,oil 40,salt 3","WRZCOBHQKDAVMTGS"]];
+S.b=["Tuxum, sut, tuz, un va yog‘dan suyuq xamir qilib, yupqa quymoqlar pishiring.|Замесите жидкое тесто из яиц, молока, соли, муки и масла, испеките тонкие блины.|Make a thin batter of eggs, milk, salt, flour and oil; cook thin crêpes.","Qo‘shimchani tayyorlab, quymoqqa o‘rang (go‘sht va sabzavotni avval pishiring).|Подготовьте начинку и заверните в блины (мясо и овощи сначала приготовьте).|Prepare the filling and roll it in the crêpes (cook meat and vegetables first)."];
+const have=new Set(R.map(r=>r[1].split("|")[0]));
+const extra=[];
+BASE.forEach(([u,ru,en,cat,s,pic,n,m,t,b,ing,keys])=>[...keys].forEach(k=>{
+  const x=X[k],uz=x[0]+" "+u;
+  if(have.has(uz))return;
+  const st=[...S[s]];
+  if(t){const bk=`${t}°C da ${b} daqiqa pishiring.|Выпекайте ${b} минут при ${t}°C.|Bake ${b} minutes at ${t}°C.`;s==="c"?st.splice(1,0,bk):st.push(bk)}
+  extra.push([pic,`${uz}|${ru} ${x[1]}|${x[2]} ${en}`,n,m,ing+","+x[3],st,cat]);
+}));
+// har bir bo‘limdan navbatma-navbat, jami 100 ta
+R.push(...extra.slice(0,100));
+let c=0;
+const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+let l=0,cur=R[0],n=R[0][2];
+try{l=+localStorage.lang||0}catch(e){}
+if(l>2)l=0;
+const tr=s=>s.split("|")[l],t=k=>T[k][l];
+const norm=s=>s.toLowerCase().replace(/[‘’'`ʻʼ«»]/g,"");
+function lang(){
+  document.documentElement.lang=L[l];
+  all("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  $("q").placeholder=t("ph");
+  all(".lang").forEach(d=>{d.innerHTML="";["O‘zbekcha","Русский","English"].forEach((x,i)=>{const b=document.createElement("button");b.textContent=x;if(i===l)b.className="on";b.onclick=()=>{l=i;try{localStorage.lang=i}catch(e){}lang()};d.append(b)})});
+  list();
+}
+function list(){
+  const q=norm($("q").value.trim()),f=R.filter(r=>(!c||r[6]===c)&&norm(r[1]).includes(q));
+  $("cats").innerHTML="";C.forEach((x,i)=>{const b=document.createElement("button");b.textContent=tr(x)+" ("+(i?R.filter(r=>r[6]===i).length:R.length)+")";if(i===c)b.className="on";b.onclick=()=>{c=i;$("q").value="";list()};$("cats").append(b)});
+  $("list").innerHTML=f.length?"":t("none");
+  if(f.length&&!f.includes(cur)){cur=f[0];n=cur[2]}
+  f.forEach(r=>{const b=document.createElement("button");b.textContent=r[0]+" "+tr(r[1]);if(r===cur)b.className="on";b.onclick=()=>{cur=r;n=r[2];list();const o=$("out");o.classList.remove("new");o.offsetWidth;o.classList.add("new");o.scrollIntoView({behavior:"smooth"})};$("list").append(b)});
+  $("out").hidden=!f.length;show();
+}
+function show(){
+  const [pic,name,base,m,ing,steps]=cur;
+  const time=m>=120?Math.round(m/30)/2+" "+t("h"):m+" "+t("min");
+  const rows=ing.split(",").map(s=>{const [k,v]=s.split(" "),x=v*n/base,u=G.has(k)?" g":ML.has(k)?" ml":"";return `<li><span>${tr(I[k])}</span><b>${u?Math.round(x):Math.ceil(x*2)/2}${u}</b></li>`}).join("");
+  $("out").innerHTML=`<div class="art"><span>${pic}</span></div><h2>${tr(name)}</h2><div>${t("time")}: ${time}</div>
+  <div class="por"><button id="m" aria-label="-">−</button><b>${n} ${t("por")}</b><button id="p" aria-label="+">+</button></div>
+  <h3>${t("ing")}</h3><ul>${rows}</ul><h3>${t("steps")}</h3><ol>${steps.map(s=>`<li>${tr(s)}</li>`).join("")}</ol>`;
+  $("m").onclick=()=>{if(n>1){n--;show()}};$("p").onclick=()=>{n++;show()};
+}
+$("q").oninput=list;
+$("go").onclick=()=>$("in").classList.add("go");
+lang();
+</script>
+</body>
+</html>
